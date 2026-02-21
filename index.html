@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Certificate Generator</title>
+
+<!-- PDF Generation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<!-- QR Code Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+  margin: 0;
+  padding: 20px;
+  text-align: center;
+  color: white;
+}
+
+.container {
+  max-width: 500px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  color: black;
+}
+
+input, select, button {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+
+button {
+  background: #0d6efd;
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #084298;
+}
+
+#certificate {
+  width: 1000px;
+  height: 700px;
+  padding: 60px;
+  background: white;
+  border: 15px solid #d4af37;
+  position: relative;
+  color: black;
+  margin: 20px auto;
+}
+
+.cert-title {
+  font-size: 40px;
+  font-weight: bold;
+  color: #0d6efd;
+}
+
+.org-name {
+  font-size: 30px;
+  font-weight: bold;
+}
+
+.name {
+  font-size: 35px;
+  font-weight: bold;
+  margin: 20px 0;
+}
+
+.course {
+  font-size: 25px;
+}
+
+.footer {
+  position: absolute;
+  bottom: 40px;
+  left: 60px;
+  right: 60px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 18px;
+}
+
+#qrcode {
+  position: absolute;
+  bottom: 40px;
+  right: 60px;
+}
+
+@media (max-width: 768px) {
+  #certificate {
+    transform: scale(0.5);
+    transform-origin: top left;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<h2>কোর্স সার্টিফিকেট জেনারেটর</h2>
+
+<div class="container">
+  <input type="text" id="studentName" placeholder="শিক্ষার্থীর নাম">
+  
+  <select id="courseName">
+    <option value="">কোর্স সিলেক্ট করুন</option>
+    <option value="Web Development">Web Development</option>
+    <option value="Python Programming">Python Programming</option>
+    <option value="Graphic Design">Graphic Design</option>
+    <option value="Digital Marketing">Digital Marketing</option>
+  </select>
+
+  <input type="date" id="date">
+  <button onclick="generatePDF()">সার্টিফিকেট ডাউনলোড</button>
+</div>
+
+<div id="certificate">
+  <div class="org-name">দক্ষ যুব আইটি প্রশিক্ষণ কেন্দ্র</div>
+  <div class="cert-title">Certificate of Completion</div>
+
+  <p>This is to certify that</p>
+  <div class="name" id="certName">Student Name</div>
+  <p>has successfully completed the course</p>
+  <div class="course" id="certCourse">Course Name</div>
+
+  <div class="footer">
+    <div>
+      Date: <span id="certDate">00-00-0000</span><br>
+      Serial: <span id="serialNumber">XXXX-XXXX</span>
+    </div>
+    <div>
+      Director Signature
+    </div>
+  </div>
+
+  <canvas id="qrcode"></canvas>
+</div>
+
+<script>
+function generatePDF() {
+  const name = document.getElementById("studentName").value;
+  const course = document.getElementById("courseName").value;
+  const date = document.getElementById("date").value;
+
+  if(!name || !course || !date){
+    alert("সব তথ্য পূরণ করুন");
+    return;
+  }
+
+  // Set Certificate Text
+  document.getElementById("certName").innerText = name;
+  document.getElementById("certCourse").innerText = course;
+  document.getElementById("certDate").innerText = date;
+
+  // Generate Serial Number
+  const serial = 'DYIT-' + Math.floor(1000 + Math.random() * 9000) + '-' + Math.floor(1000 + Math.random() * 9000);
+  document.getElementById("serialNumber").innerText = serial;
+
+  // Generate QR Code (contains serial number + name)
+  const qr = new QRious({
+    element: document.getElementById('qrcode'),
+    value: `Name: ${name}, Course: ${course}, Serial: ${serial}`,
+    size: 100
+  });
+
+  // Generate PDF
+  const element = document.getElementById("certificate");
+  html2pdf().set({
+    margin: 0,
+    filename: name + "_certificate.pdf",
+    image: { type: 'jpeg', quality: 1 },
+    html2canvas: { scale: 2 },
+    jsPDF: { unit: 'px', format: [1000,700], orientation: 'landscape' }
+  }).from(element).save();
+}
+</script>
+
+</body>
+</html>
